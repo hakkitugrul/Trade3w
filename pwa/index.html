@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="description" content="Bitcoin Spot piyasası için Türkçe teknik analiz ve işlem danışmanı.">
+<meta name="application-name" content="Bitcoin Trader Danışmanı">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1220"><title>Bitcoin Trader Danışmanı</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1220;--panel:#142238;--line:#2a3d58;--muted:#9aacc2;--text:#edf4fc;--green:#45d6a2;--red:#ff7882;--amber:#f1c66c;--blue:#83b8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -15%,#1b3557 0,transparent 43%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:1180px;margin:auto;padding:19px 15px 42px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.brand{display:flex;align-items:center;gap:11px}.coin{width:42px;height:42px;border-radius:12px;background:#f7931a;color:#17120a;display:grid;place-items:center;font-size:25px;font-weight:900}.eyebrow{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}.title{font-size:20px;font-weight:850}.status{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}.dot.live{background:var(--green);box-shadow:0 0 9px #45d6a277}
+.pricebar,.panel,.metric,.decision,.chartbox,details{background:linear-gradient(145deg,#17263b,#101a2a);border:1px solid var(--line);border-radius:15px}.pricebar{padding:14px 17px;display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.price{font-size:clamp(28px,5vw,40px);font-weight:850;letter-spacing:-.04em}.small{font-size:11px;color:var(--muted)}.tabs,.ranges{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0}.tabs button,.ranges button,button{background:#1b2b43;border:1px solid #3a5272;color:var(--text);padding:7px 11px;border-radius:8px;font:inherit;font-size:12px;cursor:pointer}.tabs button.active,.ranges button.active{background:#294b75;border-color:#6d9bd1}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.panel{padding:15px}.panel h2{font-size:14px;margin:0 0 11px}.decision{padding:14px;background:#0d1726;margin-bottom:10px}.decision strong{display:block;font-size:22px;letter-spacing:-.03em;margin:4px 0}.up{color:var(--green)}.down{color:var(--red)}.flat{color:var(--amber)}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.metric{padding:9px;background:#0e1929}.metric .v{font-size:15px;font-weight:750;margin-top:3px;overflow-wrap:anywhere}.metric .k{font-size:10px;color:var(--muted)}.reason{font-size:12px;color:#c6d4e5;margin-top:9px}.rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}.rowstat{background:#0e1929;border-radius:9px;padding:9px}.rowstat b{display:block;font-size:13px}.rowstat span{font-size:10px;color:var(--muted)}.plan{padding:11px;border-radius:10px;background:#0e1929;font-size:12px;line-height:1.8}.plan b{color:var(--blue)}.chartbox{padding:14px;margin-top:12px}.charthead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.chart{width:100%;height:205px;display:block;margin-top:8px}.foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:11px}.warning{padding:10px 12px;border-radius:9px;background:#342a16;color:#f1d89b;font-size:11px;margin-top:11px}details{margin-top:12px;padding:13px 15px;color:var(--muted);font-size:12px}summary{cursor:pointer;color:var(--text);font-weight:700}details p{margin:9px 0}.hidden{display:none!important}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rows{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:14px 10px 28px}.panel{padding:12px}}
+
+button{min-height:40px}
+@media(max-width:520px){
+ .title{font-size:17px}
+ .pricebar{align-items:flex-start}
+ .price{font-size:30px}
+ .chart{height:190px}
+ .tabs button{flex:1}
+}
+</style></head><body><div class="wrap">
+<header><div class="brand"><div class="coin">₿</div><div><div class="eyebrow">Kişisel Bitcoin piyasa danışmanı</div><div class="title">Bitcoin Trader Danışmanı <span class="small">Spot · v1.0</span></div></div></div><div class="status"><span id="dot" class="dot"></span><span id="status">Veriler yükleniyor</span></div><button id="installBtn" class="hidden" type="button">Uygulamayı yükle</button></header>
+<section class="panel" style="margin-bottom:12px">
+  <div class="charthead">
+    <div><b>Danışman kontrolü</b><div class="small">Analiz yalnızca sen başlattığında yenilenir. Canlı fiyat, ekran açıkken akar.</div></div>
+    <button id="deepAnalyze" type="button">Şimdi analiz et</button>
+  </div>
+  <div class="small" id="advisorStatus" style="margin-top:8px">Hazır. Analiz başlatmak için düğmeye dokun.</div>
+</section>
+<section class="pricebar"><div><div class="eyebrow">Bitcoin · canlı spot fiyat</div><div class="price" id="livePrice">—</div><div class="small">Binance anlık fiyat akışı</div></div><div><div class="eyebrow">24 saatlik değişim</div><div class="price" style="font-size:23px" id="liveChange">—</div><div class="small" id="liveTime">—</div></div><div><div class="eyebrow">Veri yenileme</div><div id="refreshTime">—</div><button id="refresh" style="margin-top:6px">Şimdi yenile</button></div></section>
+<nav class="tabs"><button class="active" data-view="all">Genel görünüm</button><button data-view="spot">Spot ayrıntıları</button></nav>
+<section id="allView" class="grid">
+ <article class="panel"><h2>SPOT PİYASA · Kaldıraçsız</h2><div class="decision"><div class="eyebrow">Spot işlem kararı</div><strong id="spotSignal" class="flat">VERİ BEKLENİYOR</strong><div class="small" id="spotSub">—</div><div class="reason" id="spotReason">Analiz verisi bekleniyor.</div></div><div class="stats"><div class="metric"><div class="k">Saatlik RSI</div><div class="v" id="sRsi">—</div></div><div class="metric"><div class="k">Saatlik eğilim puanı</div><div class="v" id="sScore">—</div></div><div class="metric"><div class="k">Hacim oranı</div><div class="v" id="sVol">—</div></div></div></article>
+</section>
+<section id="spotView" class="panel hidden"><h2>Spot teknik göstergeleri</h2><div class="rows" id="spotRows"></div><div class="reason" id="spotDetail"></div></section>
+<section class="grid" style="margin-top:11px"><article class="panel"><h2>Spot · Zaman dilimi görünümü</h2><div id="spotTf" class="rows"></div></article></section>
+<section class="panel" style="margin-top:11px"><h2>İşlem planı</h2><div class="small">Plan yalnızca kısa ve orta vadeli Spot koşulları aynı yönü desteklediğinde üretilir.</div><div class="grid" style="margin-top:9px"><div><div class="eyebrow">Spot planı</div><div id="spotPlan" class="plan">—</div></div></div></section>
+<section class="chartbox"><div class="charthead"><div><b>Bitcoin fiyat grafiği</b><div class="small">Spot · tamamlanmış saatlik kapanışlar</div></div><div class="ranges"><button data-n="24">24 saat</button><button class="active" data-n="72">3 gün</button><button data-n="168">7 gün</button></div></div><canvas id="chart" class="chart"></canvas></section>
+<section class="panel" style="margin-top:11px"><h2>Karar Günlüğü ve Performans</h2><label class="small">Tahmin süresi (sonraki analiz için) <select id="horizon"><option value="1h">1 saat</option><option value="4h">4 saat</option><option value="1d" selected>1 gün</option><option value="1w">1 hafta</option></select></label><div id="jNow" class="small">Analiz sonrası karar burada görünür.</div><div class="tabs"><button id="expJson">JSON dışa aktar</button><button id="expCsv">CSV dışa aktar</button><button id="impBtn">JSON geri yükle</button><input id="impFile" type="file" accept=".json,application/json" class="hidden"></div><div id="jReport" class="small"></div></section>
+<div class="foot"><span id="dataState">Spot verileri bekleniyor</span><span id="analysisAt">—</span></div>
+<details><summary>Stratejinin çalışma şekli ve sınırları</summary>
+<p><b>Yön puanı:</b> fiyatın 20 üssel ortalama üzeri/altı, 20 ve 50 üssel ortalama ilişkisi, 200 üssel ortalama konumu, RSI, MACD histogramı ve alıcı-satıcı hacim farkı değerlendirilir. Puan aralığı -6 ile +6 arasındadır.</p>
+<p><b>İşlem filtresi:</b> 1 saatlik ve 4 saatlik puanlar aynı yönde en az +3 veya en fazla -3 olmalı; günlük eğilim ters yönde olmamalıdır. Haftalık görünüm ana piyasa filtresidir. Çelişki varsa karar BEKLE olur.</p>
+<p><b>Spot:</b> Yalnızca ALIM ARA veya BEKLE kararı verir; düşüşte kısa pozisyon açmaz. Sistem yalnızca Spot piyasasını değerlendirir; düşüşte kısa pozisyon açma önerisi üretmez.</p>
+<p><b>Risk planı:</b> Giriş referansı son kapanış, zarar-kes mesafesi 1,5 ATR, ilk hedef 1,5R ve ikinci hedef 2,5R olarak örneklenir. Bu seviyeler emir değildir; pozisyon büyüklüğü ve işlem maliyetleri hesaba katılmaz.</p>
+<p>Strateji henüz geçmiş veri üzerinde test edilmemiştir. Başarı oranı veya güven yüzdesi iddia etmez. Gerçek para ile kullanılmadan önce farklı piyasa dönemlerinde geriye dönük ve ileriye dönük test edilmelidir.</p></details>
+</div>
+<script src="engine.js"></script>
+<script>
+const $=id=>document.getElementById(id),SPOT='https://api.binance.com';
+let spot={},live=null,socket=null,lastTick=0,busy=false,chartCount=72;
+const average=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null,number=n=>Number.isFinite(n)?new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(n):'—',money=n=>Number.isFinite(n)?'$'+number(n):'—';
+async function api(url){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw Error('Sunucu yanıtı '+r.status);return await r.json()}finally{clearTimeout(t)}}
+function parse(rows){if(!Array.isArray(rows))throw Error('Mum verisi okunamadı');return rows.filter(k=>+k[6]<Date.now()).map(k=>({time:+k[0],closeTime:+k[6],open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5],buyVolume:+k[9]})).filter(k=>Number.isFinite(k.close)&&k.close>0)}
+function fresh(a,maxAge){return a.length>=205&&Date.now()-a.at(-1).closeTime>=0&&Date.now()-a.at(-1).closeTime<maxAge}
+function classFor(s){return (s==='YUKARI'||s==='ALIM ARA'||s==='YÜKSELİŞ YÖNLÜ İŞLEM ARA')?'up':(s==='AŞAĞI'||s==='DÜŞÜŞ YÖNLÜ İŞLEM ARA'||s==='BEKLE / RİSKİ AZALT')?'down':'flat'}
+function setSignal(id,text){$(id).textContent=text;$(id).className=classFor(text)}
+function timeframeHtml(data){return [['1 saat',data.h1],['4 saat',data.h4],['Günlük',data.d1],['Haftalık',data.w1]].map(([label,a])=>{let z=analyze(a||[]);return `<div class="rowstat"><span>${label}</span><b class="${z?classFor(z.direction):'flat'}">${z?z.direction:'VERİ YOK'}</b><span>${z?'Puan '+z.score+'/6':'Yetersiz veri'}</span></div>`}).join('')}
+function plan(a,dir){if(!a||Math.abs(a.score)<3||!Number.isFinite(a.atr))return 'İşlem açma. Yön ve zaman dilimleri arasında yeterli uyum yok.';let entry=a.last.close,stopDistance=a.atr*1.5,stop=entry-dir*stopDistance,t1=entry+dir*stopDistance*1.5,t2=entry+dir*stopDistance*2.5;return `<b>Yön:</b> ${dir>0?'Yukarı':'Aşağı'}<br><b>Referans giriş:</b> ${money(entry)}<br><b>Zarar-kes:</b> ${money(stop)}<br><b>İlk hedef:</b> ${money(t1)}<br><b>İkinci hedef:</b> ${money(t2)}<br><span class="small">ATR tabanlı taslak; işlem emri değildir.</span>`}
+function renderSide(kind,data,derivatives){
+ let a=data.h1?analyze(data.h1):null,b=data.h4?analyze(data.h4):null,d=data.d1?analyze(data.d1):null,w=data.w1?analyze(data.w1):null;
+ let ids=kind==='spot'?['spotSignal','spotSub','spotReason']:['futSignal','futSub','futReason'];
+ if(!a||!b||!d||!w||!fresh(data.h1,2*3600000)||!fresh(data.h4,6*3600000)||!fresh(data.d1,36*3600000)||!fresh(data.w1,8*86400000)){
+  setSignal(ids[0],'VERİ YOK');$(ids[1]).textContent='Gerekli zaman dilimi verisi eksik veya eski.';$(ids[2]).textContent='Güncel ve yeterli mum verisi olmadan karar üretilmedi.';return {a,b,d,w,action:'VERİ YOK',dir:0}
+ }
+ let dir=0,action='BEKLE',reason='Zaman dilimleri aynı yönü yeterince desteklemiyor.';
+ const aligned=a.score>=3&&b.score>=3&&d.score>=0&&w.score>=0;
+ const alignedDown=a.score<=-3&&b.score<=-3&&d.score<=0&&w.score<=0;
+ if(aligned){dir=1;action=kind==='spot'?'ALIM ARA':'YÜKSELİŞ YÖNLÜ İŞLEM ARA';reason='1 saatlik ve 4 saatlik görünüm yukarı; günlük ve haftalık görünüm aşağı yönlü değil.'}
+ else if(alignedDown){dir=-1;action=kind==='spot'?'BEKLE / RİSKİ AZALT':'DÜŞÜŞ YÖNLÜ İŞLEM ARA';reason='1 saatlik ve 4 saatlik görünüm aşağı; günlük ve haftalık görünüm yukarı yönlü değil.'}
+ setSignal(ids[0],action);$(ids[1]).textContent=`1 saat ${a.score}/6 · 4 saat ${b.score}/6 · günlük ${d.score}/6 · haftalık ${w.score}/6`;$ (ids[2]).textContent=reason;
+ return {a,b,d,w,action,dir,reason}
+}
+function render(){
+ let s=renderSide('spot',spot);
+ if(s.a){$('sRsi').textContent=number(s.a.rsi);$('sScore').textContent=s.a.score+'/6';$('sVol').textContent=s.a.volumeRatio?number(s.a.volumeRatio)+' kat':'—'}
+ $('spotRows').innerHTML=metricRows(s.a);
+ $('spotDetail').textContent='Spot göstergeleri: üssel ortalamalar, RSI, MACD, ATR, hacim ve mum içi alıcı hacmi farkı. Bu veriler kesin tahmin değildir; senaryo üretmek için kullanılır.';
+ $('spotPlan').innerHTML=s.dir===1?plan(s.a,1):'Alım koşulları oluşmadı. Bekle; düşüşte spotta kısa pozisyon açılmaz.';
+ $('spotTf').innerHTML=timeframeHtml(spot);
+ drawChart();
+ $('analysisAt').textContent='Son analiz: '+new Date().toLocaleString('tr-TR');
+ return s;
+}
+function metricRows(a){if(!a)return '<div class="rowstat">Veri yok</div>';return [['RSI 14',number(a.rsi)],['MACD göstergesi farkı',number(a.macd)],['ATR 14',money(a.atr)],['Hacim / ortalama',a.volumeRatio?number(a.volumeRatio)+' kat':'—'],['Alıcı-satıcı farkı',Number.isFinite(a.buyDelta)?number(a.buyDelta*100)+'%':'—'],['200 üssel ortalama',money(a.e200)]].map(x=>`<div class="rowstat"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}
+function drawChart(){let c=$('chart'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);let x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);let vals=(spot.h1||[]).slice(-chartCount).map(z=>z.close);if(vals.length<2)return;let lo=Math.min(...vals),hi=Math.max(...vals),sp=hi-lo||1,p=27,H=r.height,W=r.width;x.strokeStyle='#2a3d58';x.fillStyle='#9aacc2';x.font='10px system-ui';for(let i=0;i<4;i++){let y=p+(H-2*p)*i/3;x.beginPath();x.moveTo(p,y);x.lineTo(W-p,y);x.stroke();x.fillText(money(hi-sp*i/3),p+2,y-4)}x.beginPath();vals.forEach((v,i)=>{let xx=p+i*(W-2*p)/(vals.length-1),yy=H-p-(v-lo)/sp*(H-2*p);i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.strokeStyle='#83b8ff';x.lineWidth=2;x.stroke()}
+async function load(){
+ if(busy)return;
+ busy=true;
+ $('status').textContent='Spot verileri alınıyor';
+ $('advisorStatus').textContent='Piyasa verileri indiriliyor ve analiz ediliyor…';
+ $('dot').className='dot';
+ spot={};
+ render();
+ try{
+  const frames=[['h1','1h'],['h4','4h'],['d1','1d'],['w1','1w']];
+  const sr=await Promise.all(frames.map(([,iv])=>api(`${SPOT}/api/v3/klines?symbol=BTCUSDT&interval=${iv}&limit=240`)));
+  frames.forEach(([key],i)=>{spot[key]=parse(sr[i])});
+  for(const k of ['h1','h4','d1','w1'])if(spot[k].length<205)throw Error(k+' için yeterli mum bulunamadı');
+  journalRecord(render());
+  $('status').textContent='Spot analizi hazır';
+  $('dot').className='dot live';
+  $('refreshTime').textContent=new Date().toLocaleTimeString('tr-TR');
+  $('dataState').textContent='Yalnızca Binance Spot verileri kullanıldı';
+  $('advisorStatus').textContent='Analiz tamamlandı. Sonuçlar ve işlem senaryosu güncellendi.';
+ }catch(e){
+  spot={};render();
+  $('status').textContent='Veri alınamadı';
+  $('dot').className='dot';
+  $('dataState').textContent='Bağlantı/API hatası: '+e.message;
+  $('advisorStatus').textContent='Analiz tamamlanamadı. İnternet bağlantısını kontrol edip yeniden dene.';
+ }finally{busy=false}
+}
+function connect(){try{socket=new WebSocket('wss://stream.binance.com:9443/ws/btcusdt@ticker');socket.onopen=()=>{$('status').textContent='Canlı fiyat bağlantısı açık';$('dot').className='dot live'};socket.onmessage=e=>{let z=JSON.parse(e.data);if(Number.isFinite(+z.c)){live={price:+z.c,change:+z.P,time:+z.E};lastTick=Date.now()}};socket.onclose=()=>setTimeout(connect,3500);socket.onerror=()=>socket.close()}catch{setTimeout(connect,5000)}}
+function paintPrice(){if(live&&Date.now()-lastTick<15000){$('livePrice').textContent=money(live.price);$('liveChange').textContent=(live.change>=0?'+':'')+live.change.toFixed(2)+'%';$('liveTime').textContent=new Date(live.time).toLocaleTimeString('tr-TR')}else{$('livePrice').textContent='—';$('liveChange').textContent='—';$('liveTime').textContent='Canlı fiyat verisi yok'}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['all','spot'].forEach(v=>$(v+'View').classList.toggle('hidden',v!==b.dataset.view))});
+document.querySelectorAll('.ranges button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.ranges button').forEach(x=>x.classList.remove('active'));b.classList.add('active');chartCount=+b.dataset.n;drawChart()});
+$('refresh').onclick=load;
+$('deepAnalyze').onclick=load;
+window.addEventListener('resize',drawChart);
+connect();
+load();
+setInterval(paintPrice,5000);
+
+// Install prompt for supported Android browsers.
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault(); deferredInstall=e; $('installBtn').classList.remove('hidden');
+});
+$('installBtn').addEventListener('click',async()=>{
+ if(!deferredInstall)return;
+ deferredInstall.prompt();
+ await deferredInstall.userChoice;
+ deferredInstall=null;
+ $('installBtn').classList.add('hidden');
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script><script src="journal.js"></script></body></html>
